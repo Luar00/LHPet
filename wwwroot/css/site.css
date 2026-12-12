@@ -1,0 +1,71 @@
+:root {
+    --lh-teal: #0f766e;
+    --lh-teal-dark: #115e59;
+    --lh-amber: #d97706;
+    --lh-bg: #f1f5f9;
+}
+
+body {
+    background-color: var(--lh-bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    color: #0f172a;
+}
+
+.lh-navbar {
+    background: linear-gradient(135deg, var(--lh-teal) 0%, var(--lh-teal-dark) 100%);
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+}
+
+.lh-logo-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.18);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.lh-hero {
+    background: linear-gradient(135deg, #0f766e 0%, #115e59 60%, #134e4a 100%);
+    border-bottom: 4px solid #f59e0b;
+}
+
+.text-teal {
+    color: var(--lh-teal-dark) !important;
+}
+
+.text-amber {
+    color: var(--lh-amber) !important;
+}
+
+.btn-teal {
+    background-color: var(--lh-teal);
+    border-color: var(--lh-teal);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.btn-teal:hover {
+    background-color: var(--lh-teal-dark);
+    border-color: var(--lh-teal-dark);
+    color: #ffffff;
+}
+
+.lh-pet-badge {
+    background-color: #ccfbf1;
+    color: #115e59;
+    font-weight: 600;
+    padding: 0.4em 0.75em;
+}
+
+.lh-search-group {
+    max-width: 460px;
+}
+
+.lh-footer {
+    background-color: #ffffff;
+    border-top: 1px solid #e2e8f0;
+}

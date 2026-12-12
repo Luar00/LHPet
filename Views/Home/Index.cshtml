@@ -1,0 +1,260 @@
+@{
+    ViewData["Title"] = "LH Pet";
+    var clientes = ViewBag.listaClientes as List<LHPet.Models.Cliente> ?? new List<LHPet.Models.Cliente>();
+    var fornecedores = ViewBag.listaFornecedores as List<LHPet.Models.Fornecedor> ?? new List<LHPet.Models.Fornecedor>();
+}
+
+<div class="container">
+
+    <!-- Banner de Cabeçalho -->
+    <div class="lh-hero rounded-4 p-4 p-md-5 mb-4 text-white shadow-sm">
+        <div class="row align-items-center g-3">
+            <div class="col-lg-8">
+                <span class="badge bg-warning text-dark mb-2">Arquitetura MVC • ASP.NET Core</span>
+                <h1 class="h2 fw-bold mb-2">&gt;&gt;&gt; Sistema de Controle Interno - LH Pet &lt;&lt;&lt;</h1>
+                <p class="mb-0 opacity-90">
+                    Gerencie tutores, pacientes (pets) e fornecedores da clínica veterinária com separação clara em camadas
+                    <strong>Model</strong>, <strong>View</strong> e <strong>Controller</strong>.
+                </p>
+            </div>
+            <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+                <button type="button" class="btn btn-warning fw-semibold" data-bs-toggle="modal" data-bs-target="#modalNovoCliente">
+                    + Novo Cliente
+                </button>
+                <button type="button" class="btn btn-outline-light fw-semibold" data-bs-toggle="modal" data-bs-target="#modalNovoFornecedor">
+                    + Novo Fornecedor
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback de ações (TempData) -->
+    @if (TempData["Sucesso"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm rounded-3" role="alert">
+            <strong>Sucesso:</strong> @TempData["Sucesso"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+    }
+    @if (TempData["Erro"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm rounded-3" role="alert">
+            <strong>Atenção:</strong> @TempData["Erro"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+        </div>
+    }
+
+    <!-- Cards de Resumo (KPIs) -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card lh-kpi border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body">
+                    <span class="text-uppercase small fw-bold text-muted">Clientes Cadastrados</span>
+                    <div class="display-6 fw-bold text-teal mt-1">@clientes.Count</div>
+                    <span class="small text-muted">Tutores ativos na clínica</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card lh-kpi border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body">
+                    <span class="text-uppercase small fw-bold text-muted">Pacientes (Pets)</span>
+                    <div class="display-6 fw-bold text-teal mt-1">@clientes.Count</div>
+                    <span class="small text-muted">Pets vinculados aos tutores</span>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card lh-kpi border-0 shadow-sm rounded-4 h-100">
+                <div class="card-body">
+                    <span class="text-uppercase small fw-bold text-muted">Fornecedores Parceiros</span>
+                    <div class="display-6 fw-bold text-amber mt-1">@fornecedores.Count</div>
+                    <span class="small text-muted">Empresas de insumos e produtos pet</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Barra de Busca Dinâmica -->
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="input-group lh-search-group">
+                <span class="input-group-text bg-white border-end-0 text-muted">Buscar</span>
+                <input type="search" id="filtroGeral" class="form-control border-start-0"
+                       placeholder="Filtrar clientes, pets, CPF, fornecedores ou CNPJ..." />
+            </div>
+            <span class="small text-muted">Camadas ativas: <code>Models/Cliente.cs</code>, <code>Models/Fornecedor.cs</code> e <code>HomeController.cs</code></span>
+        </div>
+    </div>
+
+    <!-- Tabela de Clientes (baseada no template Index.cshtml fornecido) -->
+    <section id="secao-clientes" class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-0 text-teal">Lista de clientes</h2>
+                    <small class="text-muted">Dados enviados pelo <code>HomeController</code> via <code>ViewBag.listaClientes</code></small>
+                </div>
+                <button type="button" class="btn btn-sm btn-teal" data-bs-toggle="modal" data-bs-target="#modalNovoCliente">
+                    + Adicionar Cliente
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-sm table-bordered caption-top align-middle mb-0" id="tabelaClientes">
+                    <caption>Lista de clientes</caption>
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">Id</th>
+                            <th scope="col">Nome</th>
+                            <th scope="col">CPF</th>
+                            <th scope="col">E-mail</th>
+                            <th scope="col">Paciente (pet)</th>
+                            <th scope="col" class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in @ViewBag.listaClientes)
+                        {
+                            <tr>
+                                <th scope="row">@item.Id</th>
+                                <td class="fw-semibold">@item.Nome</td>
+                                <td><code>@item.Cpf</code></td>
+                                <td><a href="mailto:@item.Email" class="text-decoration-none">@item.Email</a></td>
+                                <td><span class="badge rounded-pill lh-pet-badge">@item.Paciente</span></td>
+                                <td class="text-end">
+                                    <form asp-action="RemoverCliente" method="post" class="d-inline"
+                                          onsubmit="return confirm('Deseja remover o cliente @item.Nome?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Remover</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Tabela de Fornecedores (baseada no template Index.cshtml fornecido) -->
+    <section id="secao-fornecedores" class="card border-0 shadow-sm rounded-4 mb-4">
+        <div class="card-body p-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h5 fw-bold mb-0 text-teal">Lista de fornecedores</h2>
+                    <small class="text-muted">Dados enviados pelo <code>HomeController</code> via <code>ViewBag.listaFornecedores</code></small>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-dark" data-bs-toggle="modal" data-bs-target="#modalNovoFornecedor">
+                    + Adicionar Fornecedor
+                </button>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table table-hover table-sm table-bordered caption-top align-middle mb-0" id="tabelaFornecedores">
+                    <caption>Lista de fornecedores</caption>
+                    <thead class="table-dark">
+                        <tr>
+                            <th scope="col">Id</th>
+                            <th scope="col">Nome</th>
+                            <th scope="col">CNPJ</th>
+                            <th scope="col">E-mail</th>
+                            <th scope="col" class="text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in @ViewBag.listaFornecedores)
+                        {
+                            <tr>
+                                <th scope="row">@item.Id</th>
+                                <td class="fw-semibold">@item.Nome</td>
+                                <td><code>@item.Cnpj</code></td>
+                                <td><a href="mailto:@item.Email" class="text-decoration-none">@item.Email</a></td>
+                                <td class="text-end">
+                                    <form asp-action="RemoverFornecedor" method="post" class="d-inline"
+                                          onsubmit="return confirm('Deseja remover o fornecedor @item.Nome?');">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Remover</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<!-- Modal: Cadastrar Novo Cliente -->
+<div class="modal fade" id="modalNovoCliente" tabindex="-1" aria-labelledby="modalNovoClienteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+            <form asp-action="CadastrarCliente" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold text-teal" id="modalNovoClienteLabel">Cadastrar Novo Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="clienteNome" class="form-label fw-semibold">Nome do Tutor</label>
+                        <input type="text" class="form-control" id="clienteNome" name="nome" required placeholder="Ex.: Alan Turing" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="clienteCpf" class="form-label fw-semibold">CPF</label>
+                        <input type="text" class="form-control" id="clienteCpf" name="cpf" required placeholder="000.000.000-00" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="clienteEmail" class="form-label fw-semibold">E-mail</label>
+                        <input type="email" class="form-control" id="clienteEmail" name="email" required placeholder="tutor@email.com" />
+                    </div>
+                    <div class="mb-0">
+                        <label for="clientePaciente" class="form-label fw-semibold">Paciente (Pet)</label>
+                        <input type="text" class="form-control" id="clientePaciente" name="paciente" required placeholder="Ex.: Thor" />
+                    </div>
+                </div>
+                <div class="modal-footer bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-teal">Salvar Cliente</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Cadastrar Novo Fornecedor -->
+<div class="modal fade" id="modalNovoFornecedor" tabindex="-1" aria-labelledby="modalNovoFornecedorLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow rounded-4">
+            <form asp-action="CadastrarFornecedor" method="post">
+                @Html.AntiForgeryToken()
+                <div class="modal-header border-bottom">
+                    <h5 class="modal-title fw-bold text-teal" id="modalNovoFornecedorLabel">Cadastrar Novo Fornecedor</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="fornecedorNome" class="form-label fw-semibold">Razão Social / Nome</label>
+                        <input type="text" class="form-control" id="fornecedorNome" name="nome" required placeholder="Ex.: VetPlus Distribuidora Ltda." />
+                    </div>
+                    <div class="mb-3">
+                        <label for="fornecedorCnpj" class="form-label fw-semibold">CNPJ</label>
+                        <input type="text" class="form-control" id="fornecedorCnpj" name="cnpj" required placeholder="00.000.000/0001-00" />
+                    </div>
+                    <div class="mb-0">
+                        <label for="fornecedorEmail" class="form-label fw-semibold">E-mail Comercial</label>
+                        <input type="email" class="form-control" id="fornecedorEmail" name="email" required placeholder="contato@fornecedor.com.br" />
+                    </div>
+                </div>
+                <div class="modal-footer bg-light rounded-bottom-4">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-teal">Salvar Fornecedor</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
